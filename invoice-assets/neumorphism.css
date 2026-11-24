@@ -2,14 +2,14 @@
    Loaded after the base gallery, collage and mascot styles. */
 
 :root{
-  --neu-bg:#eae7e2;
-  --neu-surface:#f0ede8;
-  --neu-surface-low:#e6e2dc;
-  --neu-ink:#4b4f4a;
-  --neu-ink-soft:#767b74;
-  --neu-accent:#8a7560;
-  --neu-accent-deep:#6b5748;
-  --neu-shadow-dark:rgba(176,171,162,.58);
+  --neu-bg:#e9e8e5;
+  --neu-surface:#f1f0ed;
+  --neu-surface-low:#e7e6e2;
+  --neu-ink:#4d504d;
+  --neu-ink-soft:#777a76;
+  --neu-accent:#8b8e89;
+  --neu-accent-deep:#626560;
+  --neu-shadow-dark:rgba(163,162,157,.55);
   --neu-shadow-light:rgba(255,255,255,.96);
   --neu-raised:9px 9px 18px var(--neu-shadow-dark),-9px -9px 18px var(--neu-shadow-light);
   --neu-raised-sm:5px 5px 11px var(--neu-shadow-dark),-5px -5px 11px var(--neu-shadow-light);
@@ -50,8 +50,8 @@ nav a:hover{color:var(--neu-ink)}
 .button:active{transform:translateY(0);box-shadow:var(--neu-inset-sm)}
 .button span{transition:transform .3s}
 .button:hover span{transform:translate(3px,-3px)}
-.button.dark{background:var(--neu-accent-deep);color:#fff;box-shadow:6px 6px 14px rgba(107,87,72,.35),-5px -5px 12px var(--neu-shadow-light)}
-.button.dark:hover{box-shadow:8px 8px 18px rgba(107,87,72,.42),-6px -6px 14px var(--neu-shadow-light)}
+.button.dark{background:var(--neu-ink);color:#fff;box-shadow:6px 6px 14px rgba(77,80,77,.3),-5px -5px 12px var(--neu-shadow-light)}
+.button.dark:hover{box-shadow:8px 8px 18px rgba(77,80,77,.38),-6px -6px 14px var(--neu-shadow-light)}
 .button.outline,.button.light{background:var(--neu-surface);color:var(--neu-accent-deep);box-shadow:var(--neu-raised-sm)}
 .text-link{color:var(--neu-accent-deep);border-bottom-color:var(--neu-accent);padding-bottom:5px}
 .eyebrow{color:var(--neu-accent);font-size:9px;letter-spacing:2px}
