@@ -7,8 +7,8 @@
   --neu-surface-low:#e7e6e2;
   --neu-ink:#4d504d;
   --neu-ink-soft:#777a76;
-  --neu-accent:#8b8e89;
-  --neu-accent-deep:#626560;
+  --neu-accent:#b98a96;
+  --neu-accent-deep:#8b5f6d;
   --neu-shadow-dark:rgba(163,162,157,.55);
   --neu-shadow-light:rgba(255,255,255,.96);
   --neu-raised:9px 9px 18px var(--neu-shadow-dark),-9px -9px 18px var(--neu-shadow-light);
@@ -50,8 +50,8 @@ nav a:hover{color:var(--neu-ink)}
 .button:active{transform:translateY(0);box-shadow:var(--neu-inset-sm)}
 .button span{transition:transform .3s}
 .button:hover span{transform:translate(3px,-3px)}
-.button.dark{background:var(--neu-ink);color:#fff;box-shadow:6px 6px 14px rgba(77,80,77,.3),-5px -5px 12px var(--neu-shadow-light)}
-.button.dark:hover{box-shadow:8px 8px 18px rgba(77,80,77,.38),-6px -6px 14px var(--neu-shadow-light)}
+.button.dark{background:var(--neu-accent-deep);color:#fff;box-shadow:6px 6px 14px rgba(139,95,109,.3),-5px -5px 12px var(--neu-shadow-light)}
+.button.dark:hover{box-shadow:8px 8px 18px rgba(139,95,109,.38),-6px -6px 14px var(--neu-shadow-light)}
 .button.outline,.button.light{background:var(--neu-surface);color:var(--neu-accent-deep);box-shadow:var(--neu-raised-sm)}
 .text-link{color:var(--neu-accent-deep);border-bottom-color:var(--neu-accent);padding-bottom:5px}
 .eyebrow{color:var(--neu-accent);font-size:9px;letter-spacing:2px}
@@ -81,7 +81,7 @@ h2 i{color:var(--neu-accent);font-weight:400}
 .memory-card:focus-visible{outline:2px solid var(--neu-accent-deep);outline-offset:6px}
 .memory-photo{border-radius:14px;background:var(--neu-surface-low);height:calc(100% - 38px)}
 .memory-photo img{border-radius:14px}
-.memory-caption{height:38px;color:var(--neu-ink);font:12px Georgia,serif}
+.memory-caption{position:static;bottom:auto;left:auto;right:auto;height:38px;padding:0;background:transparent;color:var(--neu-ink);font:12px Georgia,serif;white-space:nowrap}
 .memory-caption>span{color:var(--neu-accent-deep)}
 .memory-1,.memory-2,.memory-3{transform:none}
 .mosaic-stamp{border:0;border-radius:50%;background:var(--neu-surface);box-shadow:var(--neu-raised-sm);transform:none}
