@@ -196,3 +196,8 @@
   .admin-stats > div:nth-child(3) { background: #edf2fc; border-color: #edf2fc; }
   .money-switch button.active { color: #a32480; background: #f7eaf5; }
 }
+
+@media screen {
+  #studioNav .brand { gap: 10px; }
+  #studioNav .studio-logo { display: block; width: 60px; height: 60px; object-fit: contain; flex-shrink: 0; }
+}
