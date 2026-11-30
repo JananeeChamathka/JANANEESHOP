@@ -39,3 +39,16 @@ $('#moneyOverviewTab').onclick=()=>$('#financeTab').onclick();
 $('#financeTab').onclick=async()=>{moneySection(false);$('#adminTitle').textContent='Your money summary.';$('#adminSubtitle').textContent='Received payments and outstanding balances.';await loadFinance()};
 $('#refreshFinance').onclick=loadFinance;
 $('#financeRows').onclick=e=>{const id=e.target.dataset.paymentInvoice;if(!id)return;const invoice=records.find(r=>r.id===id);if(!invoice)return;if(dirty&&!confirm('Open this invoice? Save your current changes first if you want to keep them.'))return;model=JSON.parse(JSON.stringify(invoice));dirty=false;bindForm();tab(false);toast('Update Amount received with the total paid so far, then Save invoice.')};
+const studioNav = document.querySelector('#studioNav');
+const navToggle = document.querySelector('#navToggle');
+if (studioNav && navToggle) {
+  studioNav.classList.add('menu-ready');
+  function setMenu(open) {
+    studioNav.classList.toggle('menu-open', open);
+    navToggle.setAttribute('aria-expanded', String(open));
+  }
+  navToggle.onclick = () => setMenu(!studioNav.classList.contains('menu-open'));
+  studioNav.addEventListener('click', event => {
+    if (event.target.closest('.nav')) setMenu(false);
+  });
+}

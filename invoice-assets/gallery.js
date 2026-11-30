@@ -1,18 +1,160 @@
-const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let cakes=[],settings={},category='All';
-function finishLoading(){document.body.classList.add('site-ready');$('#preloader').classList.add('finished');$('#preloader').setAttribute('aria-hidden','true')}
-const loaderWatchdog=setTimeout(finishLoading,4000);
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const observer='IntersectionObserver' in window&&!reduce?new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('pending');e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.08}):null;
-function reveal(){if(!observer)return;document.querySelectorAll('.reveal:not(.visible)').forEach((e,i)=>{e.classList.add('pending');e.style.transitionDelay=Math.min(i%3*.09,.18)+'s';observer.observe(e)})}
-function phoneLink(value){let phone=value.replace(/[^+\d]/g,'');if(/^0\d{9}$/.test(phone))phone='+94'+phone.slice(1);return'tel:'+phone}
-function applySettings(){document.title=settings.name+' '+settings.tagline;document.querySelectorAll('[data-setting]').forEach(e=>e.textContent=settings[e.dataset.setting]);document.querySelectorAll('[data-call]').forEach(e=>e.href=phoneLink(settings.phone));$('#headline').textContent=settings.headline;$('#description').textContent=settings.description;$('#contactText').textContent=settings.contactText;$('#contactEmail').href='mailto:'+settings.email;$('.floating-contact').setAttribute('aria-label','Call '+settings.name+' on '+settings.phone)}
-function render(){const q=$('#cakeSearch').value.toLowerCase(),filtered=cakes.filter(p=>(category==='All'||p.category===category)&&(p.name+' '+p.description).toLowerCase().includes(q));$('#cakeGrid').innerHTML=filtered.length?filtered.map(p=>`<article class="cake-card reveal"><button class="cake-photo" data-view="${esc(p.id)}" aria-label="View ${esc(p.name)}"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy"><span class="photo-label">${p.featured?'A LITTLE FAVOURITE':'THE SWEET WHISK GALLERY'}</span><span class="view-photo" aria-hidden="true">↗</span></button><div class="cake-info"><div class="eyebrow">${esc(p.category)}</div><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p><a href="${esc(phoneLink(settings.phone))}">Contact us <span>↗</span></a></div></article>`).join(''):'<div class="empty">'+(cakes.length?'No cakes match your search. Try another little inspiration.':'New cake creations are on their way. Call us to discuss your celebration.')+'</div>';reveal()}
-function detail(id){const p=cakes.find(c=>c.id===id);if(!p)return;$('#detailImage').src=p.image;$('#detailImage').alt=p.name;$('#detailName').textContent=p.name;$('#detailCategory').textContent=p.category;$('#detailDescription').textContent=p.description;$('#cakeDialog').showModal()}
-$('#cakeGrid').onclick=e=>{const button=e.target.closest('[data-view]');if(button)detail(button.dataset.view)};$('#closeCake').onclick=()=>$('#cakeDialog').close();$('#cakeDialog').onclick=e=>{if(e.target===$('#cakeDialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}};
-$('#filters').onclick=e=>{if(e.target.dataset.filter){category=e.target.dataset.filter;$('#filters').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.filter===category));render()}};$('#cakeSearch').oninput=render;
-function scrollState(){const y=window.scrollY;$('#siteHeader').classList.toggle('scrolled',y>25);$('#backToTop').hidden=y<550}window.addEventListener('scroll',scrollState,{passive:true});$('#backToTop').onclick=()=>window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
-async function load(){try{$('#galleryError').hidden=true;$('#retryGallery').hidden=true;const r=await fetch('/api/gallery');if(!r.ok)throw Error('We couldn’t load the gallery. Please try again, or call 0767759606.');const data=await r.json();settings=data.settings;cakes=data.cakes;applySettings();renderHeroCollage();$('#filters').innerHTML=['All',...new Set(cakes.map(p=>p.category))].map(c=>`<button data-filter="${esc(c)}" class="${category===c?'active':''}">${esc(c)}</button>`).join('');render();const image=$('#heroImage');if(image&&!image.complete)await Promise.race([new Promise(resolve=>{image.addEventListener('load',resolve,{once:true});image.addEventListener('error',resolve,{once:true})}),new Promise(resolve=>setTimeout(resolve,1800))])}catch(error){$('#cakeGrid').innerHTML='';$('#galleryError').textContent=error.message;$('#galleryError').hidden=false;$('#retryGallery').hidden=false}finally{clearTimeout(loaderWatchdog);finishLoading();reveal()}}
-$('#retryGallery').onclick=load;reveal();load();
-
-function renderHeroCollage(){const galleryOrder=[...cakes.filter(c=>c.featured),...cakes.filter(c=>!c.featured)];const chocolate=galleryOrder.find(c=>c.id==='chocolate-celebration');const ordered=(chocolate?[chocolate,...galleryOrder.filter(c=>c.id!==chocolate.id)]:galleryOrder).slice(0,3);$('#heroCollage').className='hero-collage count-'+ordered.length;$('#heroCollage').innerHTML=ordered.length?ordered.map((c,i)=>'<button class="memory-card memory-'+(i+1)+'" data-hero-view="'+esc(c.id)+'" aria-label="View '+esc(c.name)+'"><span class="memory-photo"><img '+(i===0?'id="heroImage" fetchpriority="high" ':'')+'src="'+esc(c.image)+'" alt="'+esc(c.name)+'"></span><span class="memory-caption">'+esc(c.name)+' <span>↗</span></span></button>').join(''):'<div class="mosaic-empty"><span>♡</span><p>Your next sweet memory<br>starts with a little hello.</p><a class="button dark" href="#contact">Let’s talk cake ↗</a></div>';$('.mosaic-bottom').firstChild.textContent=ordered.length>1?'A LITTLE GALLERY OF HAPPY MOMENTS ':'YOUR NEXT SWEET MOMENT STARTS HERE ';}
-$('#heroCollage').onclick=e=>{const card=e.target.closest('[data-hero-view]');if(card)detail(card.dataset.heroView)};
+const $ = selector => document.querySelector(selector);
+const esc = value => String(value ?? '').replace(/[&<>"']/g, character => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[character]);
+let cakes = [];
+let settings = {};
+let category = 'All';
+const defaultMessage = "Hi Jananee! I'd like to discuss a cake for my celebration.";
+const normalisePhone = value => {
+  const digits = String(value || '').replace(/\D/g, '');
+  return /^0\d{9}$/.test(digits) ? '94' + digits.slice(1) : digits;
+};
+function whatsappLink(cakeName) {
+  const message = cakeName
+    ? 'Hi Jananee! I am interested in the ' + cakeName + '. Can we discuss the date, size and price?'
+    : defaultMessage;
+  return 'https://wa.me/' + normalisePhone(settings.phone) + '?text=' + encodeURIComponent(message);
+}
+function applySettings() {
+  document.title = settings.name + ' ' + settings.tagline;
+  document.querySelectorAll('[data-setting]').forEach(element => {
+    element.textContent = settings[element.dataset.setting] || '';
+  });
+  document.querySelectorAll('[data-call]').forEach(element => {
+    element.href = 'tel:+' + normalisePhone(settings.phone);
+  });
+  document.querySelectorAll('[data-whatsapp]').forEach(element => element.href = whatsappLink());
+  if (settings.headline && settings.headline !== 'A little sweetness. A lot of love.') {
+    $('#headline').textContent = settings.headline;
+  }
+  $('#description').textContent = settings.description;
+  $('#contactText').textContent = settings.contactText;
+  $('#contactEmail').href = 'mailto:' + settings.email;
+}
+function renderFilters() {
+  $('#filters').innerHTML = ['All', ...new Set(cakes.map(cake => cake.category))].map(value =>
+    '<button type="button" data-filter="' + esc(value) + '" aria-pressed="' + (value === category) + '">' +
+    esc(value === 'All' ? 'All cakes' : value) + '</button>'
+  ).join('');
+}
+function render() {
+  const query = $('#cakeSearch').value.trim().toLowerCase();
+  const filtered = cakes.filter(cake =>
+    (category === 'All' || cake.category === category) &&
+    (cake.name + ' ' + cake.description).toLowerCase().includes(query)
+  );
+  $('#clearSearch').hidden = !query && category === 'All';
+  $('#resultCount').textContent = filtered.length + (filtered.length === 1 ? ' cake' : ' cakes') + ' to explore';
+  $('#cakeGrid').innerHTML = filtered.length ? filtered.map(cake => `
+    <article class="cake-card">
+      <button class="cake-photo" data-view="${esc(cake.id)}" aria-label="View ${esc(cake.name)}">
+        <img src="${esc(cake.image)}" alt="${esc(cake.name)}" loading="lazy" decoding="async">
+        <span class="view-photo">View cake</span>
+      </button>
+      <div class="cake-info"><p class="eyebrow">${esc(cake.category)}</p><h3>${esc(cake.name)}</h3>
+      <p>${esc(cake.description)}</p><a href="${esc(whatsappLink(cake.name))}" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp</a></div>
+    </article>`).join('') : '<div class="empty"><h3>' +
+    (cakes.length ? 'A different cake in mind?' : 'Your next cake starts with a conversation.') +
+    '</h3><p>' + (cakes.length ? 'Try another search, or send us your ideas.' : 'Chat with Jananee to discuss your celebration.') +
+    '</p><a class="button secondary" href="' + esc(whatsappLink()) +
+    '" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a></div>';
+}
+function renderHero() {
+  const ordered = [...cakes.filter(cake => cake.featured), ...cakes.filter(cake => !cake.featured)].slice(0, 3);
+  if (!ordered.length) {
+    $('#heroCollage').innerHTML = '<div class="hero-empty"><h2>Your next sweet memory starts here.</h2><a class="button primary" href="#contact">Talk to Jananee</a></div>';
+    return;
+  }
+  $('#heroCollage').innerHTML = '<div class="hero-showcase">' + ordered.map((cake, index) =>
+    '<button class="hero-cake" data-hero-view="' + esc(cake.id) + '" aria-label="View ' + esc(cake.name) + '">' +
+    '<img ' + (index === 0 ? 'id="heroImage" fetchpriority="high" ' : '') + 'src="' + esc(cake.image) + '" alt="' + esc(cake.name) + '">' +
+    '<span class="hero-caption"><small>' + esc(cake.category) + '</small><strong>' + esc(cake.name) + '</strong><span>View cake</span></span></button>'
+  ).join('') + '</div>';
+}
+let detailTrigger = null;
+function showDetail(id, trigger) {
+  const cake = cakes.find(value => value.id === id);
+  if (!cake) return;
+  detailTrigger = trigger;
+  $('#detailImage').src = cake.image;
+  $('#detailImage').alt = cake.name;
+  $('#detailName').textContent = cake.name;
+  $('#detailCategory').textContent = cake.category;
+  $('#detailDescription').textContent = cake.description;
+  $('#detailWhatsapp').href = whatsappLink(cake.name);
+  $('#cakeDialog').showModal();
+}
+$('#cakeGrid').addEventListener('click', event => {
+  const button = event.target.closest('[data-view]');
+  if (button) showDetail(button.dataset.view, button);
+});
+$('#heroCollage').addEventListener('click', event => {
+  const button = event.target.closest('[data-hero-view]');
+  if (button) showDetail(button.dataset.heroView, button);
+});
+$('#closeCake').onclick = () => $('#cakeDialog').close();
+$('#cakeDialog').addEventListener('close', () => detailTrigger?.focus());
+$('#cakeDialog').addEventListener('click', event => {
+  if (event.target !== event.currentTarget) return;
+  const rect = event.currentTarget.getBoundingClientRect();
+  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) event.currentTarget.close();
+});
+$('#filters').onclick = event => {
+  const button = event.target.closest('[data-filter]');
+  if (!button) return;
+  category = button.dataset.filter;
+  renderFilters();
+  render();
+};
+$('#cakeSearch').oninput = render;
+$('#clearSearch').onclick = () => {
+  category = 'All';
+  $('#cakeSearch').value = '';
+  renderFilters();
+  render();
+};
+const menu = $('#menuToggle');
+function closeMenu() {
+  menu.setAttribute('aria-expanded', 'false');
+  $('#mainNav').classList.remove('open');
+}
+menu.onclick = () => {
+  const expanded = menu.getAttribute('aria-expanded') !== 'true';
+  menu.setAttribute('aria-expanded', String(expanded));
+  $('#mainNav').classList.toggle('open', expanded);
+};
+$('#mainNav').addEventListener('click', event => { if (event.target.closest('a')) closeMenu(); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('#backToTop').onclick = () => window.scrollTo({ top: 0, behavior: reduceMotion ? 'instant' : 'smooth' });
+window.addEventListener('scroll', () => {
+  $('#backToTop').hidden = window.scrollY < 800;
+  $('#siteHeader').classList.toggle('scrolled', window.scrollY > 20);
+}, { passive: true });
+async function load() {
+  $('#galleryError').hidden = true;
+  $('#retryGallery').hidden = true;
+  $('#cakeGrid').setAttribute('aria-busy', 'true');
+  try {
+    const response = await fetch('/api/gallery');
+    if (!response.ok) throw Error('The collection could not be loaded. Please try again or contact Jananee.');
+    const data = await response.json();
+    cakes = data.cakes;
+    settings = data.settings;
+    applySettings();
+    renderHero();
+    renderFilters();
+    render();
+  } catch (error) {
+    $('#galleryError').textContent = error.message;
+    $('#galleryError').hidden = false;
+    $('#retryGallery').hidden = false;
+    $('#resultCount').textContent = 'Collection unavailable';
+    $('#cakeGrid').innerHTML = '';
+  } finally {
+    $('#cakeGrid').setAttribute('aria-busy', 'false');
+  }
+}
+$('#retryGallery').onclick = load;
+load();

@@ -30,3 +30,19 @@
 @media screen{
 body{background:#fff8e9;color:#30262e}.auth-shell .story{background:#f6b9cf;color:#30262e;border-right:2px solid #30262e}.story h1{font:bold 58px/1.06 Georgia,serif;letter-spacing:-2px}.story p,.story footer,.story .eyebrow,.wordmark,.wordmark span{color:#30262e}.form-side{background:#fff8e9;background-image:radial-gradient(#8c756622 .75px,transparent .75px);background-size:7px 7px}.auth-card{padding:30px;border:2px solid #30262e;border-radius:20px;box-shadow:7px 7px 0 #30262e;background:#f2e8ff;max-width:430px}.submit{background:#ffe596;border:2px solid #30262e;box-shadow:3px 3px 0 #30262e;border-radius:10px;color:#30262e;font-weight:800}.form-side input{border:2px solid #30262e;border-radius:9px;background:#fffdf7}.privacy,.privacy a,.text-button{color:#514258}h2{font:bold 32px Georgia,serif}@media(max-width:760px){.form-side{padding:30px 22px}.auth-card{padding:24px;width:100%}.mobile-brand{margin-bottom:24px;color:#30262e}}
 }
+body{background:#faf6f2;color:#422b39;font-family:"Segoe UI",Arial,sans-serif}.auth-shell .story{background:linear-gradient(180deg,#3621318c,#311a2be8),url("/chocolate-cake.jpg") center/cover;color:#fff5ed}.story-copy h1{font:normal clamp(42px,5vw,84px)/1.04 Georgia,serif;letter-spacing:-.05em;color:#fff5ed}.story .cake{display:none}.story p,.story .eyebrow,.story footer,.story .wordmark,.story .wordmark span{color:#fff0e7}.form-side{background:#faf6f2}.auth-card{background:#fff;border:1px solid #e6d8d2;border-radius:18px;padding:clamp(20px,4vw,42px);box-shadow:0 12px 40px #3824320b}.auth-card h2{font:normal 38px Georgia;color:#492e40}.auth-card .submit{background:#62364f;color:white;border-radius:8px}
+body,.form-side{background:#f4f5ef;color:#263e2e}.auth-shell .story{background:linear-gradient(180deg,#17251c30,#17251cde),url("/chocolate-cake.jpg") center/cover}.auth-card{border-radius:6px;box-shadow:none;border:1px solid #dce3d5;padding:35px;background:white}.auth-card h2{font:500 36px "Segoe UI";letter-spacing:-1px;color:#263e2e}.auth-card .submit{border-radius:4px;background:#294b39}.step{color:#916249}
+/* Sweet Whisk sign-in */
+body, .form-side { background: #fffaf7; color: #302733; font-family: "Segoe UI", Arial, sans-serif; }
+.auth-shell .story { background: linear-gradient(180deg, #351b2a20, #351b2ae8), url('/pink-rose-cake.jpg') center/cover; }
+.story-copy h1 { font: 700 clamp(40px, 4.5vw, 68px)/1.08 "Segoe UI"; letter-spacing: -2.5px; color: #fff; }
+.auth-card { max-width: 420px; padding: 35px; background: white; border: 1px solid #ebdfe5; border-radius: 22px; box-shadow: 0 15px 50px #73365408; }
+.auth-card h2 { font: 700 36px/1.2 "Segoe UI"; letter-spacing: -1px; color: #302733; }
+.auth-card .submit { background: #a93150; color: white; border-radius: 11px; font-weight: 600; }
+.auth-card input { border: 1px solid #e0d6e1; border-radius: 9px; min-height: 46px; }
+.auth-card input:focus { outline-color: #b73750; }
+.step { color: #a66578; }
+@media (max-width: 600px) { .form-side { padding: 28px 18px; } .auth-card { padding: 28px 24px; } }
+.auth-card .submit { background: #151831; }
+.auth-card h2 { color: #151831; }
+.step { color: #ad2889; }
