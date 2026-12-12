@@ -46,3 +46,65 @@ body, .form-side { background: #fffaf7; color: #302733; font-family: "Segoe UI",
 .auth-card .submit { background: #151831; }
 .auth-card h2 { color: #151831; }
 .step { color: #ad2889; }
+
+/* Sweet Whisk storefront palette */
+@media screen {
+  body, .form-side { background:#fffbf2; color:#54182a; }
+  .auth-shell .story {
+    background:#fff0d4;
+    border:0;
+    padding:clamp(32px,4vw,78px);
+    isolation:isolate;
+    color:#54182a;
+  }
+  .auth-shell .story::after {
+    display:block;
+    content:"";
+    position:absolute;
+    inset:auto 0 0;
+    width:100%;
+    height:62%;
+    border:0;
+    border-radius:0;
+    box-shadow:none;
+    background:url("/bakery-welcome.jpg") right bottom / cover no-repeat;
+    mask-image:linear-gradient(transparent,#000 26%);
+    z-index:-1;
+  }
+  .story .wordmark, .story .cake, .story footer { display:none; }
+  .story .story-copy { padding:0 0 40vh; margin:0; }
+  .story .story-copy h1 {
+    margin:15px 0;
+    color:#54182a;
+    font:700 clamp(38px,4.3vw,80px)/1.02 Georgia,serif;
+    letter-spacing:-.05em;
+  }
+  .story-copy h1 em { color:#c92249; font:italic 1em/1.1 Georgia,serif; }
+  .story .story-copy p { color:#69404a; line-height:1.55; font-size:16px; }
+  .story .eyebrow, .auth-card .step { color:#a81b42; font:700 11px/1.5 "Segoe UI",sans-serif; letter-spacing:2px; }
+  .auth-card { background:white; border:1px solid #efdcd4; border-radius:24px; box-shadow:0 16px 55px #75152b0b; }
+  .auth-card .mobile-brand {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    color:#54182a;
+    font:bold 21px Georgia,serif;
+    text-decoration:none;
+    margin:0 0 28px;
+  }
+  .mobile-brand img { border-radius:50%; }
+  .auth-card .step { display:none; }
+  .auth-card h2 { font:700 40px/1.1 Georgia,serif; color:#54182a; letter-spacing:-1.5px; }
+  .auth-card :is(label,input) { color:#54182a; }
+  .auth-card :is(#intro,.privacy) { color:#72535b; }
+  .auth-card :is(.privacy a,.text-button,#toggle) { color:#aa1940; }
+  .auth-card input { border-color:#dfc9c7; accent-color:#c92249; }
+  .auth-card input:focus { outline:2px solid #ffc1cf; border-color:#c92249; }
+  .auth-card .submit { background:#c92249; box-shadow:none; border:0; color:white; border-radius:28px; }
+  .auth-card .submit:hover { background:#841533; }
+  @media(max-width:760px) {
+    .auth-shell .form-side { padding:115px 16px 28px; background:linear-gradient(transparent 65px,#fffbf2 185px),url('/bakery-welcome.jpg') right 48% top / auto 260px no-repeat; }
+    .form-side .auth-card { margin:auto; padding:24px; }
+    .auth-card .mobile-brand { font-size:18px; margin-bottom:20px; }
+  }
+}

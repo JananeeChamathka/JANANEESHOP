@@ -2,7 +2,39 @@ let galleryItems=[],shopConfig={},shopRevision=0,editingCake=null,uploadBusy=fal
 function managementPanel(name){document.querySelectorAll('.management-panel').forEach(p=>p.hidden=true);$('#editor').hidden=true;$('#history').hidden=true;document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));$('#'+name+'Panel').hidden=false;$('#'+name+'Tab').classList.add('active');$('#adminTitle').textContent=name==='gallery'?'Cake gallery':'Website settings';$('#adminSubtitle').textContent=name==='gallery'?'Manage the cakes shown on your website.':'Update your shop and contact details.';$('#new').hidden=true}
 function showAdminError(message){$('#galleryAdminError').textContent=message;$('#galleryAdminError').hidden=!message}
 async function loadGalleryAdmin(){const [g,s]=await Promise.all([api('/api/admin/gallery'),api('/api/admin/settings')]);galleryItems=g.cakes;shopConfig=s.settings;shopRevision=s.revision;renderGalleryAdmin();const f=$('#shopSettingsForm');for(const [key,value]of Object.entries(shopConfig))if(f.elements[key])f.elements[key].value=value;$('#contactStat').textContent=shopConfig.phone;$('#invoiceStat').textContent=records.length;showAdminError('')}
-function renderGalleryAdmin(){$('#visibleCakes').textContent=galleryItems.filter(p=>p.active).length;$('#adminCakes').innerHTML=galleryItems.length?galleryItems.map(c=>`<article class="admin-cake"><div class="admin-cake-image"><img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy"><span class="status-pill ${c.active?'published':'draft'}">${c.active?'On website':'Hidden'}</span></div><div class="admin-cake-info"><span class="cake-category">${esc(c.category)}</span><h3>${esc(c.name)}</h3><p>${esc(c.description)}</p><div class="admin-cake-actions"><button data-edit-cake="${esc(c.id)}">Edit details</button><button data-toggle-cake="${esc(c.id)}">${c.active?'Hide':'Publish'}</button><button data-invoice-cake="${esc(c.id)}">Invoice ↗</button></div></div></article>`).join(''):'<div class="empty">Add your first cake photo to start your gallery.</div>';$('#cakeCategories').innerHTML=[...new Set(galleryItems.map(c=>c.category))].map(c=>`<option value="${esc(c)}"></option>`).join('')}
+function renderGalleryAdmin() {
+  $('#visibleCakes').textContent = galleryItems.filter(cake => cake.active).length;
+  const query = $('#gallerySearch').value.trim().toLowerCase();
+  const visibility = $('#galleryStatus').value;
+  const shown = galleryItems.filter(cake =>
+    (cake.name + ' ' + cake.category).toLowerCase().includes(query) &&
+    (visibility === 'all' || cake.active === (visibility === 'published'))
+  );
+  $('#galleryResultCount').textContent = shown.length + ' of ' + galleryItems.length + ' cakes';
+  $('#adminCakes').innerHTML = shown.length ? `
+    <div class="studio-table-scroll" role="region" aria-label="Cake gallery list" tabindex="0">
+      <table class="studio-table">
+        <caption class="studio-sr-only">Cake gallery</caption>
+        <thead><tr><th scope="col">Cake</th><th scope="col">Category</th><th scope="col">Visibility</th><th scope="col" class="studio-actions-heading">Actions</th></tr></thead>
+        <tbody>${shown.map(cake => `
+          <tr>
+            <td><div class="studio-cake-cell"><img src="${esc(cake.image)}" alt="" width="52" height="52" loading="lazy"><div><strong>${esc(cake.name)}</strong><p>${esc(cake.description)}</p>${cake.featured ? '<span class="studio-featured">Featured</span>' : ''}</div></div></td>
+            <td>${esc(cake.category)}</td>
+            <td><span class="studio-status ${cake.active ? 'published' : 'draft'}">${cake.active ? 'Published' : 'Hidden'}</span></td>
+            <td><div class="studio-row-actions">
+              <button type="button" data-edit-cake="${esc(cake.id)}" aria-label="Edit ${esc(cake.name)}">Edit</button>
+              <button type="button" data-toggle-cake="${esc(cake.id)}" aria-label="${cake.active ? 'Hide' : 'Publish'} ${esc(cake.name)}">${cake.active ? 'Hide' : 'Publish'}</button>
+              <button type="button" data-invoice-cake="${esc(cake.id)}" aria-label="Create invoice for ${esc(cake.name)}">Create invoice</button>
+            </div></td>
+          </tr>`).join('')}</tbody>
+      </table>
+    </div>` : '<div class="empty">' + (galleryItems.length ? 'No cakes match your search and visibility filter.' : 'Add your first cake photo to start your gallery.') + '</div>';
+  $('#cakeCategories').innerHTML = [...new Set(galleryItems.map(cake => cake.category))]
+    .map(category => '<option value="' + esc(category) + '"></option>').join('');
+}
+$('#gallerySearch').oninput = renderGalleryAdmin;
+$('#galleryStatus').onchange = renderGalleryAdmin;
+
 function editCake(cake){editingCake=cake?JSON.parse(JSON.stringify(cake)):{id:crypto.randomUUID(),name:'',description:'',category:'Celebration cakes',image:'',active:true,featured:false,sortOrder:Math.min(9999,Math.max(0,...galleryItems.map(c=>c.sortOrder||0))+10),revision:0};const f=$('#cakeEditForm');for(const key of ['name','description','category','sortOrder'])f.elements[key].value=editingCake[key];for(const key of ['active','featured'])f.elements[key].checked=editingCake[key];$('#cakeDialogTitle').textContent=cake?'Edit cake':'Add a cake';$('#cakeEditMessage').hidden=true;$('#cakeImageFile').value='';updatePhotoPreview();$('#cakeEditDialog').showModal()}
 function updatePhotoPreview(){const image=$('#cakeImagePreview');image.hidden=!editingCake.image;image.src=editingCake.image||'';$('#uploadHint').textContent=editingCake.image?'Change photo':'＋ Upload a cake photo'}
 $('#galleryTab').onclick=async()=>{managementPanel('gallery');try{await loadGalleryAdmin()}catch(error){showAdminError(error.message)}};$('#settingsTab').onclick=async()=>{managementPanel('settings');try{await loadGalleryAdmin()}catch(error){$('#settingsMessage').textContent=error.message}};$('#newCake').onclick=()=>editCake(null);$('#closeCakeEdit').onclick=()=>$('#cakeEditDialog').close();

@@ -72,7 +72,26 @@ $('#print').onclick=async()=>{
 };
 function tab(history){document.querySelectorAll('.management-panel').forEach(e=>e.hidden=true);$('#ingredientsTab').classList.remove('active');$('#oneByOneTab').classList.remove('active');$('#costingTab').classList.remove('active');$('#financeTab').classList.remove('active');$('#customersTab').classList.remove('active');$('#galleryTab').classList.remove('active');$('#settingsTab').classList.remove('active');$('#adminTitle').textContent=history?'Saved invoices.':'Your invoice, beautifully made.';$('#adminSubtitle').textContent='Your Sweet Whisk invoice, ready for your next customer.';$('#new').hidden=false;$('#editor').hidden=history;$('#history').hidden=!history;$('#historyTab').classList.toggle('active',history);$('#editorTab').classList.toggle('active',!history);if(history)historyList()}
 $('#historyTab').onclick=async()=>{try{await loadRecords();tab(true)}catch(e){toast(e.message)}};$('#editorTab').onclick=()=>tab(false);$('#new').onclick=()=>{if(dirty&&!confirm('Start a new invoice? The current draft will be replaced. Save it first if you want to keep it.'))return;model=defaults();model.customer='';model.items=[{name:'',detail:'',qty:1,price:0}];dirty=false;bindForm();tab(false)};
-function historyList(){const q=$('#search').value.toLowerCase();const rows=records.filter(r=>(r.customer+' '+r.number).toLowerCase().includes(q));$('#records').innerHTML=rows.length?rows.map(r=>`<div class="record"><div><strong>${esc(r.customer)}</strong><small>${esc(r.number)} · ${esc(r.date)} · LKR ${money(totals(r).total)}</small></div><div><button data-open="${esc(r.id)}">Edit invoice</button><button data-delete="${esc(r.id)}">Delete</button></div></div>`).join(''):'<div class="empty">No saved invoices yet. Save your first invoice in the editor.</div>'}
+function historyList() {
+  const query = $('#search').value.toLowerCase();
+  const rows = records.filter(invoice => (invoice.customer + ' ' + invoice.number).toLowerCase().includes(query));
+  $('#records').innerHTML = rows.length ? `
+    <div class="studio-table-scroll" role="region" aria-label="Saved invoices list" tabindex="0">
+      <table class="studio-table studio-invoice-table">
+        <caption class="studio-sr-only">Saved invoices</caption>
+        <thead><tr><th scope="col">Invoice</th><th scope="col">Customer</th><th scope="col">Date</th><th scope="col" class="studio-number">Total (LKR)</th><th scope="col" class="studio-number">Balance (LKR)</th><th scope="col" class="studio-actions-heading">Actions</th></tr></thead>
+        <tbody>${rows.map(invoice => `<tr>
+          <td><strong class="studio-reference">${esc(invoice.number)}</strong></td>
+          <td>${esc(invoice.customer)}</td>
+          <td class="studio-date">${esc(invoice.date)}</td>
+          <td class="studio-number">${money(totals(invoice).total)}</td>
+          <td class="studio-number">${money(totals(invoice).balance)}</td>
+          <td><div class="studio-row-actions"><button type="button" data-open="${esc(invoice.id)}" aria-label="Edit invoice ${esc(invoice.number)}">Edit invoice</button><button type="button" class="studio-delete" data-delete="${esc(invoice.id)}" aria-label="Delete invoice ${esc(invoice.number)}">Delete</button></div></td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>` : '<div class="empty">' + (records.length ? 'No invoices match your search.' : 'No saved invoices yet. Save your first invoice in the editor.') + '</div>';
+}
+
 $('#search').oninput=historyList;$('#records').onclick=async e=>{if(e.target.dataset.open){if(dirty&&!confirm('Open saved invoice and replace the current draft?'))return;model=JSON.parse(JSON.stringify(records.find(r=>r.id===e.target.dataset.open)));dirty=false;bindForm();tab(false)}if(e.target.dataset.delete&&confirm('Delete this saved invoice? Export a backup first if you want to keep it.')){const id=e.target.dataset.delete;try{await api('/api/invoices/'+encodeURIComponent(id),{method:'DELETE',headers:{'If-Match':String(versions.get(id))}});records=records.filter(r=>r.id!==id);versions.delete(id);historyList();$('#count').textContent=records.length}catch(error){toast(error.message)}}};
 $('#backup').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,invoices:records,draft:model},null,2)],{type:'application/json'}));a.download='JANANEE-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 async function importRecords(incoming){let added=0;for(const invoice of incoming){if(records.some(r=>r.id===invoice.id))continue;await uploadInvoice(invoice);records.push(invoice);added++}render();return added}

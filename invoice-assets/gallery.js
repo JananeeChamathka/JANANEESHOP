@@ -25,16 +25,12 @@ function applySettings() {
     element.href = 'tel:+' + normalisePhone(settings.phone);
   });
   document.querySelectorAll('[data-whatsapp]').forEach(element => element.href = whatsappLink());
-  if (settings.headline && settings.headline !== 'A little sweetness. A lot of love.') {
-    $('#headline').textContent = settings.headline;
-  }
-  $('#description').textContent = settings.description;
   $('#contactText').textContent = settings.contactText;
   $('#contactEmail').href = 'mailto:' + settings.email;
 }
 function renderFilters() {
   $('#filters').innerHTML = ['All', ...new Set(cakes.map(cake => cake.category))].map(value =>
-    '<button type="button" data-filter="' + esc(value) + '" aria-pressed="' + (value === category) + '">' +
+    '<button type="button" class="btn rounded-pill" data-filter="' + esc(value) + '" aria-pressed="' + (value === category) + '">' +
     esc(value === 'All' ? 'All cakes' : value) + '</button>'
   ).join('');
 }
@@ -47,30 +43,18 @@ function render() {
   $('#clearSearch').hidden = !query && category === 'All';
   $('#resultCount').textContent = filtered.length + (filtered.length === 1 ? ' cake' : ' cakes') + ' to explore';
   $('#cakeGrid').innerHTML = filtered.length ? filtered.map(cake => `
-    <article class="cake-card">
+    <div class="col"><article class="cake-card h-100 d-flex flex-column">
       <button class="cake-photo" data-view="${esc(cake.id)}" aria-label="View ${esc(cake.name)}">
         <img src="${esc(cake.image)}" alt="${esc(cake.name)}" loading="lazy" decoding="async">
-        <span class="view-photo">View cake</span>
+        <span class="view-photo" aria-hidden="true">&#8599;</span>
       </button>
       <div class="cake-info"><p class="eyebrow">${esc(cake.category)}</p><h3>${esc(cake.name)}</h3>
       <p>${esc(cake.description)}</p><a href="${esc(whatsappLink(cake.name))}" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp</a></div>
-    </article>`).join('') : '<div class="empty"><h3>' +
+    </article></div>`).join('') : '<div class="empty col-12 w-100"><h3>' +
     (cakes.length ? 'A different cake in mind?' : 'Your next cake starts with a conversation.') +
     '</h3><p>' + (cakes.length ? 'Try another search, or send us your ideas.' : 'Chat with Jananee to discuss your celebration.') +
     '</p><a class="button secondary" href="' + esc(whatsappLink()) +
     '" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a></div>';
-}
-function renderHero() {
-  const ordered = [...cakes.filter(cake => cake.featured), ...cakes.filter(cake => !cake.featured)].slice(0, 3);
-  if (!ordered.length) {
-    $('#heroCollage').innerHTML = '<div class="hero-empty"><h2>Your next sweet memory starts here.</h2><a class="button primary" href="#contact">Talk to Jananee</a></div>';
-    return;
-  }
-  $('#heroCollage').innerHTML = '<div class="hero-showcase">' + ordered.map((cake, index) =>
-    '<button class="hero-cake" data-hero-view="' + esc(cake.id) + '" aria-label="View ' + esc(cake.name) + '">' +
-    '<img ' + (index === 0 ? 'id="heroImage" fetchpriority="high" ' : '') + 'src="' + esc(cake.image) + '" alt="' + esc(cake.name) + '">' +
-    '<span class="hero-caption"><small>' + esc(cake.category) + '</small><strong>' + esc(cake.name) + '</strong><span>View cake</span></span></button>'
-  ).join('') + '</div>';
 }
 let detailTrigger = null;
 function showDetail(id, trigger) {
@@ -88,10 +72,6 @@ function showDetail(id, trigger) {
 $('#cakeGrid').addEventListener('click', event => {
   const button = event.target.closest('[data-view]');
   if (button) showDetail(button.dataset.view, button);
-});
-$('#heroCollage').addEventListener('click', event => {
-  const button = event.target.closest('[data-hero-view]');
-  if (button) showDetail(button.dataset.heroView, button);
 });
 $('#closeCake').onclick = () => $('#cakeDialog').close();
 $('#cakeDialog').addEventListener('close', () => detailTrigger?.focus());
@@ -143,7 +123,8 @@ async function load() {
     cakes = data.cakes;
     settings = data.settings;
     applySettings();
-    renderHero();
+
+
     renderFilters();
     render();
   } catch (error) {
