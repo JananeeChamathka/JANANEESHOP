@@ -12,11 +12,6 @@ function openIngredientEditor(id=null,lineIndex=null){
   $('#cancelIngredient').hidden=false;$('#ingredientMessage').textContent=row?'Update this ingredient’s pack price. Saved cake costs keep their original prices.':'Save a new ingredient, then use it in this cake.';
   $('#ingredientForm').scrollIntoView?.({block:'center'});$('#ingredientName').focus?.();
 }
-function renderIngredients(){
-  const picker=$('#ingredientEditPicker');if(picker)picker.innerHTML='<option value="">Choose a saved ingredient to edit</option>'+ingredientRows.map(({item:i})=>'<option value="'+esc(i.id)+'">'+esc(i.name)+'</option>').join('');
-  const query=$('#ingredientSearch').value.trim().toLowerCase(),shown=ingredientRows.filter(r=>r.item.name.toLowerCase().includes(query));
-  $('#ingredientList').innerHTML=shown.length?shown.map(({item:i})=>`<div class="ingredient-record"><div><strong>${esc(i.name)}</strong><small>${i.purchaseQuantity} ${esc(i.purchaseUnit)} · LKR ${money(i.purchasePrice)}</small></div><div><button type="button" data-edit-ingredient="${esc(i.id)}">Edit</button><button type="button" data-delete-ingredient="${esc(i.id)}">Delete</button></div></div>`).join(''):'<div class="empty">'+(query?'No matching ingredients.':'Add an ingredient price to get started.')+'</div>';
-}
 function validCostLine(line){try{CostMath.lineCostCents(costIngredient(line),Number(line.quantity),line.unit);return true}catch{return false}}
 function finishCostLine(index){const line=costDraft[index];if(!line||!validCostLine(line))return;line.collapsed=true;renderCostLines()}
 function renderCostLines(){
@@ -41,7 +36,7 @@ function selectCostInvoice(id){
 $('#cakeCostInvoice').onchange=event=>selectCostInvoice(event.target.value);
 async function loadCosting(){
   costReady=false;$('#ingredientFields').disabled=true;$('#cakeCostFields').disabled=true;$('#costingMessage').textContent='Loading ingredient prices and saved cake costings…';
-  try{const [ingredients,cakes]=await Promise.all([api('/api/ingredients'),api('/api/cake-costings'),loadRecords()]);ingredientRows=ingredients.items;savedCakeRows=cakes.items;renderIngredients();renderCostLines();renderInvoiceChoices();if(!$('#cakeCostInvoice').value){const next=orderedCostInvoices().find(i=>!savedCakeRows.some(r=>r.item.invoiceId===i.id));if(next&&!costDraft.some(l=>l.ingredientId))selectCostInvoice(next.id)}costReady=true;$('#costingMessage').textContent=''}catch(error){$('#costingMessage').textContent=error.message}finally{$('#ingredientFields').disabled=!costReady;$('#cakeCostFields').disabled=!costReady}
+  try{const [ingredients,cakes]=await Promise.all([api('/api/ingredients'),api('/api/cake-costings'),loadRecords()]);ingredientRows=ingredients.items;savedCakeRows=cakes.items;renderCostLines();renderInvoiceChoices();if(!$('#cakeCostInvoice').value){const next=orderedCostInvoices().find(i=>!savedCakeRows.some(r=>r.item.invoiceId===i.id));if(next&&!costDraft.some(l=>l.ingredientId))selectCostInvoice(next.id)}costReady=true;$('#costingMessage').textContent=''}catch(error){$('#costingMessage').textContent=error.message}finally{$('#ingredientFields').disabled=!costReady;$('#cakeCostFields').disabled=!costReady}
 }
 $('#costingTab').onclick=async()=>{moneySection(true);$('#adminTitle').textContent='Every cake, carefully costed.';$('#adminSubtitle').textContent='Save ingredient prices. Enter what each cake uses.';await loadCosting()};
 $('#cancelIngredient').onclick=()=>{returnToCostLine=null;resetIngredient();$('#ingredientMessage').textContent=''};
@@ -52,15 +47,8 @@ $('#ingredientForm').onsubmit=async event=>{
   $('#ingredientFields').disabled=true;$('#cakeCostFields').disabled=true;$('#ingredientMessage').textContent='Saving ingredient…';
   try{const result=await api('/api/ingredients/'+encodeURIComponent(item.id),{method:'PUT',body:JSON.stringify({item,revision:editingIngredient?.revision||0})});const index=ingredientRows.findIndex(r=>r.item.id===item.id),row={item:result.item,revision:result.revision};if(index<0)ingredientRows.unshift(row);else ingredientRows[index]=row;for(const line of costDraft)if(line.ingredientId===item.id){delete line.savedBasis;line.useSavedPrice=false;}
     if(returnToCostLine!==null&&costDraft[returnToCostLine]){const line=costDraft[returnToCostLine];const changedIngredient=line.ingredientId!==item.id;line.ingredientId=item.id;if(changedIngredient||CostMath.units[line.unit]?.group!==CostMath.units[item.purchaseUnit].group)line.unit={weight:'g',volume:'ml',count:'pcs'}[CostMath.units[item.purchaseUnit].group];line.collapsed=false;}
-    resetIngredient();renderIngredients();renderCostLines();$('#ingredientMessage').textContent='Ingredient saved. Cake total updated; previously saved cakes are unchanged.';
+    resetIngredient();renderCostLines();$('#ingredientMessage').textContent='Ingredient saved. Cake total updated; previously saved cakes are unchanged.';
     if(returnToCostLine!==null){$('#cakeCostLines').scrollIntoView?.({block:'center'});returnToCostLine=null;}}catch(error){$('#ingredientMessage').textContent=error.message}finally{$('#ingredientFields').disabled=false;$('#cakeCostFields').disabled=false}
-};
-$('#ingredientList').onclick=async event=>{
-  if(!costReady||$('#ingredientFields').disabled||$('#cakeCostFields').disabled)return;
-  const button=event.target.closest('button');if(!button)return;const id=button.dataset.editIngredient||button.dataset.deleteIngredient,row=ingredientById(id);if(!row)return;
-  if(button.dataset.editIngredient){if($('#ingredientName').value&&!confirm('Replace the ingredient entry you are editing?'))return;moneySection(true);$('#adminTitle').textContent='Every cake, carefully costed.';$('#adminSubtitle').textContent='Edit your ingredient price.';editingIngredient=JSON.parse(JSON.stringify(row));const i=row.item;$('#ingredientName').value=i.name;$('#ingredientQuantity').value=i.purchaseQuantity;$('#ingredientUnit').value=i.purchaseUnit;$('#ingredientPrice').value=i.purchasePrice;$('#saveIngredient').textContent='Update ingredient';$('#cancelIngredient').hidden=false;return}
-  if(!confirm('Delete this ingredient price? Saved cake costings will keep their original prices.'))return;button.disabled=true;
-  try{await api('/api/ingredients/'+encodeURIComponent(id),{method:'DELETE',headers:{'If-Match':String(row.revision)}});ingredientRows=ingredientRows.filter(r=>r.item.id!==id);if(editingIngredient?.item.id===id)resetIngredient();renderIngredients();renderCostLines()}catch(error){$('#ingredientMessage').textContent=error.message}finally{button.disabled=false}
 };
 $('#cakeCostLines').oninput=event=>{const input=event.target,index=input.dataset.costIndex;if(index===undefined||input.dataset.costProp!=='quantity')return;costDraft[Number(index)].quantity=input.value;updateCostTotal()};
 $('#cakeCostLines').onchange=event=>{const input=event.target,index=input.dataset.costIndex;if(index===undefined)return;const line=costDraft[Number(index)];if(input.dataset.costProp==='ingredientId'){line.ingredientId=input.value;delete line.savedBasis;line.useSavedPrice=false;const ingredient=ingredientById(input.value)?.item;line.unit=ingredient?({weight:'g',volume:'ml',count:'pcs'}[CostMath.units[ingredient.purchaseUnit].group]):'g';renderCostLines()}else if(input.dataset.costProp==='unit'){line.unit=input.value;updateCostTotal()}};
@@ -100,9 +88,6 @@ $('#profitInvoice').onchange=renderOneByOne;
 $('#refreshOneByOne').onclick=loadOneByOne;
 $('#profitCards').onclick=async event=>{const button=event.target.closest('button');if(!button)return;const id=button.dataset.fullProfit;if(id){if(profitExpanded.has(id))profitExpanded.delete(id);else profitExpanded.add(id);renderOneByOne();$('#profitCards').querySelector('[data-full-profit="'+id+'"]')?.focus();return}if(button.dataset.addProfitCost||button.dataset.editProfitCost){const invoiceId=button.dataset.addProfitCost||button.dataset.editProfitCost;await $('#costingTab').onclick();if(costReady)selectCostInvoice(invoiceId)}};
 
-$('#ingredientsTab').onclick=async()=>{moneySection('ingredients');$('#adminTitle').textContent='Your ingredients.';$('#adminSubtitle').textContent='Saved ingredient quantities and purchase prices.';$('#ingredientsMessage').textContent='Loading saved ingredients?';$('#ingredientList').innerHTML='';await loadCosting();$('#ingredientsMessage').textContent=costReady?'':$('#costingMessage').textContent};
-$('#ingredientSearch').oninput=renderIngredients;
-$('#addIngredientFromList').onclick=()=>$('#costingTab').onclick();
 
 $('#ingredientEditPicker').onchange=event=>{if(event.target.value)openIngredientEditor(event.target.value)};
 $('#newIngredientForCake').onclick=()=>{let index=costDraft.findIndex(line=>!line.ingredientId);if(index<0){if(costDraft.length>=50)return toast('Maximum 50 ingredients per cake.');costDraft.push(newCostLine());index=costDraft.length-1;renderCostLines()}openIngredientEditor(null,index)};

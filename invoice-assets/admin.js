@@ -66,7 +66,7 @@ async function loadFinance(){
   $('#financeContent').hidden=true;$('#financeMessage').textContent='Loading saved payments…';$('#refreshFinance').disabled=true;
   try{await loadRecords();renderFinance();$('#financeContent').hidden=false}catch(error){$('#financeMessage').textContent=error.message}finally{$('#refreshFinance').disabled=false}
 }
-function moneySection(view){managementPanel('finance');const costing=view===true||view==='costing',one=view==='one',ingredients=view==='ingredients';$('#moneyOverview').hidden=costing||one||ingredients;$('#ingredientsPanel').hidden=!ingredients;$('#costingPanel').hidden=!costing;$('#oneByOnePanel').hidden=!one;for(const [id,active]of [['moneyOverviewTab',!costing&&!one&&!ingredients],['costingTab',costing],['oneByOneTab',one],['ingredientsTab',ingredients]]){$('#'+id).classList.toggle('active',active);$('#'+id).setAttribute('aria-pressed',String(active))}}
+function moneySection(view){managementPanel('finance');const costing=view===true||view==='costing',one=view==='one';$('#moneyOverview').hidden=costing||one;$('#costingPanel').hidden=!costing;$('#oneByOnePanel').hidden=!one;for(const [id,active]of [['moneyOverviewTab',!costing&&!one],['costingTab',costing],['oneByOneTab',one]]){$('#'+id).classList.toggle('active',active);$('#'+id).setAttribute('aria-pressed',String(active))}}
 $('#moneyOverviewTab').onclick=()=>$('#financeTab').onclick();
 $('#financeTab').onclick=async()=>{moneySection(false);$('#adminTitle').textContent='Your money summary.';$('#adminSubtitle').textContent='Received payments and outstanding balances.';await loadFinance()};
 $('#refreshFinance').onclick=loadFinance;
