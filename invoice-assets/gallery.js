@@ -157,7 +157,7 @@ function startSnowfall() {
     toggle.classList.toggle('snow-off', !enabled);
   }
 
-  const count = matchMedia('(max-width: 700px)').matches ? 28 : 60;
+  const count = matchMedia('(max-width: 700px)').matches ? 34 : 72;
   for (let i = 0; i < count; i++) {
     const flake = document.createElement('span');
     const duration = 10 + Math.random() * 12;
@@ -165,7 +165,7 @@ function startSnowfall() {
     flake.style.animationDuration = duration + 's';
     flake.style.animationDelay = -Math.random() * duration + 's';
     flake.style.setProperty('--drift', Math.random() * 100 - 50 + 'px');
-    flake.style.opacity = 0.52 + Math.random() * 0.46;
+    flake.style.opacity = 0.59 + Math.random() * 0.39;
     if (i % 5 === 0) {
       flake.textContent = '❄';
       flake.style.fontSize = 12 + Math.random() * 9 + 'px';
