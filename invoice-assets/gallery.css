@@ -167,3 +167,38 @@ dialog[open] { gap:0; }
   .snow-toggle.snow-off { background:var(--cream); color:var(--ink); }
 }
 @media print { .snowfall,.snow-toggle { display:none; } }
+
+@media screen {
+  .santa-flight {
+    position:fixed;
+    inset:0;
+    z-index:6;
+    overflow:hidden;
+    pointer-events:none;
+  }
+  .santa-sleigh {
+    --sleigh-width:clamp(180px,28vw,370px);
+    position:absolute;
+    top:clamp(90px,20vh,200px);
+    left:0;
+    width:var(--sleigh-width);
+    animation:sweet-sleigh-flight 29s linear -4s infinite;
+  }
+  .santa-sleigh img {
+    display:block;
+    width:100%;
+    height:auto;
+    animation:sweet-sleigh-bob 1.8s ease-in-out infinite alternate;
+  }
+  @keyframes sweet-sleigh-flight {
+    0% { transform:translateX(calc(-1 * var(--sleigh-width))) scaleX(1); }
+    38% { transform:translateX(100vw) scaleX(1); }
+    44% { transform:translateX(100vw) scaleX(-1); }
+    82%,100% { transform:translateX(calc(-1 * var(--sleigh-width))) scaleX(-1); }
+  }
+  @keyframes sweet-sleigh-bob {
+    from { transform:translateY(-9px) rotate(-2deg); }
+    to { transform:translateY(9px) rotate(2deg); }
+  }
+}
+@media print { .santa-flight { display:none; } }
