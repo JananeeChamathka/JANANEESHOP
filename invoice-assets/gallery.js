@@ -178,5 +178,6 @@ function startSnowfall() {
   toggle.onclick = () => setSnow(snow.hidden);
   motion.onchange = () => setSnow(!motion.matches);
   setSnow(!motion.matches);
+  document.body.append(snow, toggle);
 }
 startSnowfall();
