@@ -144,11 +144,6 @@ function startSnowfall() {
   const snow = document.createElement('div');
   snow.className = 'snowfall';
   snow.setAttribute('aria-hidden', 'true');
-  const flight = document.createElement('div');
-  flight.className = 'santa-flight';
-  flight.setAttribute('aria-hidden', 'true');
-  flight.innerHTML = '<div class="santa-sleigh"><img alt="" width="640" height="320"></div>';
-  const sleigh = flight.querySelector('img');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const toggle = document.createElement('button');
   toggle.type = 'button';
@@ -157,9 +152,7 @@ function startSnowfall() {
 
   function setSnow(enabled) {
     snow.hidden = !enabled;
-    flight.hidden = !enabled;
-    if (enabled && !sleigh.hasAttribute('src')) sleigh.src = '/santa-sleigh.png';
-    toggle.title = enabled ? 'Pause Christmas animations' : 'Start Christmas animations';
+    toggle.title = enabled ? 'Pause snowfall' : 'Start snowfall';
     toggle.setAttribute('aria-label', toggle.title);
     toggle.classList.toggle('snow-off', !enabled);
   }
@@ -185,6 +178,5 @@ function startSnowfall() {
   toggle.onclick = () => setSnow(snow.hidden);
   motion.onchange = () => setSnow(!motion.matches);
   setSnow(!motion.matches);
-  document.body.append(snow, flight, toggle);
 }
 startSnowfall();
