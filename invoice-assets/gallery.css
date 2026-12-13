@@ -122,3 +122,48 @@ dialog[open] { gap:0; }
     mask-image:linear-gradient(transparent,#000 18%);
   }
 }
+
+@media screen {
+  .snowfall {
+    position:fixed;
+    inset:0;
+    overflow:hidden;
+    pointer-events:none;
+    user-select:none;
+    z-index:5;
+  }
+  .snowfall span {
+    position:absolute;
+    top:-26px;
+    color:white;
+    line-height:1;
+    text-shadow:0 1px 3px #77364d80;
+    animation:sweet-snow linear infinite;
+  }
+  .snow-dot {
+    aspect-ratio:1;
+    border-radius:50%;
+    background:white;
+    box-shadow:0 1px 3px #92546b50;
+  }
+  @keyframes sweet-snow {
+    from { transform:translate3d(0,0,0); }
+    50% { transform:translate3d(var(--drift),calc(50vh + 16px),0) rotate(90deg); }
+    to { transform:translate3d(0,calc(100vh + 32px),0) rotate(180deg); }
+  }
+  .snow-toggle {
+    position:fixed;
+    bottom:calc(18px + env(safe-area-inset-bottom));
+    left:16px;
+    z-index:6;
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    background:var(--berry);
+    color:white;
+    font-size:22px;
+    box-shadow:0 2px 10px #54182a22;
+  }
+  .snow-toggle.snow-off { background:var(--cream); color:var(--ink); }
+}
+@media print { .snowfall,.snow-toggle { display:none; } }

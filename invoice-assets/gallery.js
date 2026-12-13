@@ -139,3 +139,45 @@ async function load() {
 }
 $('#retryGallery').onclick = load;
 load();
+
+function startSnowfall() {
+  const snow = document.createElement('div');
+  snow.className = 'snowfall';
+  snow.setAttribute('aria-hidden', 'true');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'snow-toggle';
+  toggle.textContent = '❄';
+
+  function setSnow(enabled) {
+    snow.hidden = !enabled;
+    toggle.title = enabled ? 'Pause snow' : 'Start snow';
+    toggle.setAttribute('aria-label', toggle.title);
+    toggle.classList.toggle('snow-off', !enabled);
+  }
+
+  const count = matchMedia('(max-width: 700px)').matches ? 28 : 60;
+  for (let i = 0; i < count; i++) {
+    const flake = document.createElement('span');
+    const duration = 10 + Math.random() * 12;
+    flake.style.left = Math.random() * 100 + '%';
+    flake.style.animationDuration = duration + 's';
+    flake.style.animationDelay = -Math.random() * duration + 's';
+    flake.style.setProperty('--drift', Math.random() * 100 - 50 + 'px');
+    flake.style.opacity = 0.52 + Math.random() * 0.46;
+    if (i % 5 === 0) {
+      flake.textContent = '❄';
+      flake.style.fontSize = 12 + Math.random() * 9 + 'px';
+    } else {
+      flake.className = 'snow-dot';
+      flake.style.width = 3 + Math.random() * 5 + 'px';
+    }
+    snow.append(flake);
+  }
+  toggle.onclick = () => setSnow(snow.hidden);
+  motion.onchange = () => setSnow(!motion.matches);
+  setSnow(!motion.matches);
+  document.body.append(snow, toggle);
+}
+startSnowfall();
