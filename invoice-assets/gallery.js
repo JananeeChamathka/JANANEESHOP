@@ -158,7 +158,7 @@ function startSnowfall() {
   function setSnow(enabled) {
     snow.hidden = !enabled;
     flight.hidden = !enabled;
-    if (enabled && !sleigh.hasAttribute('src')) sleigh.src = '/santa-reindeer.gif';
+    if (enabled && !sleigh.hasAttribute('src')) sleigh.src = '/santa-sleigh.png';
     toggle.title = enabled ? 'Pause Christmas animations' : 'Start Christmas animations';
     toggle.setAttribute('aria-label', toggle.title);
     toggle.classList.toggle('snow-off', !enabled);
